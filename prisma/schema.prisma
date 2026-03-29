@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String             @id
+  firstname        String
+  lastname         String
+  email            String             @unique
+  password_hash    String
+  WatchpartyMember WatchpartyMember[]
+}
+
+model WatchParty {
+  id               String             @id
+  youtubeLink      String
+  WatchpartyMember WatchpartyMember[]
+}
+
+model WatchpartyMember {
+  id           String     @id
+  watchPartyId String
+  userId       String
+  role         Role
+  User         User       @relation(fields: [userId], references: [id])
+  WatchParty   WatchParty @relation(fields: [watchPartyId], references: [id], onDelete: Cascade)
+
+  @@unique([watchPartyId, userId])
+}
+
+enum Role {
+  HOST
+  MODERATOR
+  VIEWER
+}
