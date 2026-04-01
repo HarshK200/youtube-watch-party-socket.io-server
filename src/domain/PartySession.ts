@@ -3,11 +3,13 @@ import type { PartySessionMember } from "./PartySessionMember.js";
 
 export class PartySession {
   public watchPartyId: string;
+  public videoLink: string;
   private members: Map<string, PartySessionMember>;
   private hostId: string | null;
 
-  constructor(partyId: string) {
+  constructor(partyId: string, videoLink: string) {
     this.watchPartyId = partyId;
+    this.videoLink = videoLink;
     this.members = new Map<string, PartySessionMember>();
     this.hostId = null;
   }
@@ -61,5 +63,13 @@ export class PartySession {
 
   size() {
     return this.members.size;
+  }
+
+  getMembers() {
+    return this.members.values();
+  }
+
+  getHostId() {
+    return this.hostId;
   }
 }
