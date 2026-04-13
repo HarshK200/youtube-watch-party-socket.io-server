@@ -84,11 +84,6 @@ class SocketService {
         socket.disconnect(true);
         return;
       }
-      // NOTE: this user might be reconnecting so now clear any _watchPartyMemberCleanupTimers for this userId in this watchpartyId
-      this._watchPartyMemberCleanupTimers.delete({
-        watchpartyId: partyId,
-        userId: userId,
-      });
 
       // create or get watchParty instance
       if (!this._watchParties.get(partyId)) {
@@ -98,8 +93,6 @@ class SocketService {
         );
       }
       const party = this._watchParties.get(partyId)!;
-      // NOTE: adding a new member. therefore clear watchPartyCleanupTimers as partySize > 0
-      this._watchPartyCleanupTimers.delete(partyId);
 
       // add new watchPartyMember
       const member = new PartySessionMember(
@@ -162,24 +155,6 @@ class SocketService {
         },
       );
 
-      // socket.on("seek", ({ time }, callback: (res: SocketResponse) => void) => {
-      //   if (member.role === "VIEWER")
-      //     return callback({
-      //       ok: false,
-      //       status: 403,
-      //       message: "Only host seek the video",
-      //     });
-      //
-      //   console.log(
-      //     `Broadcasting "seek" at time: ${time} event for party: ${partyId}`,
-      //   );
-      //   party.broadcast(this._io, "seek", { time }, socket);
-      //
-      //   callback({
-      //     ok: true,
-      //   });
-      // });
-
       socket.on(
         "change_video",
         async ({ videoLink }, callback: (res: SocketResponse) => void) => {
@@ -221,9 +196,33 @@ class SocketService {
         },
       );
 
+      // TODO: implement assign_role
+      socket.on(
+        "assign_role",
+        async (
+          { assignToId, role },
+          callback: (res: SocketResponse) => void,
+        ) => {
+          if (member.role !== "HOST")
+            return callback({
+              ok: false,
+              status: 403,
+              message: "Only host can assign roles",
+            });
+
+          // 1. check if assign to is a member of this party
+
+          // 2. assign the role
+
+          // 3. broadcast "role_assigned" event to the party members
+        },
+      );
+
       // ======================================
       //            DISCONNECT
       // ======================================
+
+      // TODO: just keep a simple event i.e. leave_party
 
       //   socket.on("disconnect", async () => {
       //     console.log(`User ${userId} disconnected`);

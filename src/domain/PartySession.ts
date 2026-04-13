@@ -2,8 +2,11 @@ import type { Server, Socket } from "socket.io";
 import type { PartySessionMember } from "./PartySessionMember.js";
 
 export class PartySession {
-  public watchPartyId: string;
   public videoLink: string;
+  public watchPartyId: string;
+  public lastStateChangeTime: number; // in seconds
+  public isPlaying: boolean;
+
   private members: Map<string, PartySessionMember>;
   private hostId: string | null;
 
@@ -12,6 +15,8 @@ export class PartySession {
     this.videoLink = videoLink;
     this.members = new Map<string, PartySessionMember>();
     this.hostId = null;
+    this.lastStateChangeTime = 0;
+    this.isPlaying = false;
   }
 
   // ================================================
@@ -71,5 +76,11 @@ export class PartySession {
 
   getHostId() {
     return this.hostId;
+  }
+
+  get currentTime() {
+    const currentTime = new Date().getTime();
+
+    return 0;
   }
 }
